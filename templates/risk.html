@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk AI — AI SPM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background:#0f0f1a; color:#fff; }
+        .sidebar {
+            width: 240px;
+            background:#1a1a2e;
+            min-height: 100vh;
+            position: fixed;
+            padding: 20px;
+        }
+        .sidebar h4 { color:#00d4ff; margin-bottom:30px; }
+        .sidebar a {
+            display:block;
+            color:#aaa;
+            text-decoration:none;
+            padding:10px 15px;
+            border-radius:8px;
+            margin-bottom:5px;
+        }
+        .sidebar a:hover { background:#0f0f1a; color:#00d4ff; }
+        .sidebar a.active { background:#00d4ff22; color:#00d4ff; }
+        .sidebar .divider { border-top:1px solid #ffffff11; margin:15px 0; }
+        .main { margin-left:240px; padding:30px; }
+        .topbar {
+            background:#1a1a2e;
+            padding:15px 30px;
+            margin:-30px -30px 30px -30px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            border-bottom:1px solid #ffffff11;
+        }
+        .topbar h5 { margin:0; color:#fff; }
+        .form-card {
+            background:#1a1a2e;
+            border-radius:12px;
+            padding:30px;
+            border:1px solid #ffffff11;
+        }
+        .result-card {
+            border-radius:12px;
+            padding:30px;
+            text-align:center;
+            margin-bottom:20px;
+        }
+        .result-low { background:#00ff8822; border:1px solid #00ff8844; }
+        .result-medium { background:#ffaa0022; border:1px solid #ffaa0044; }
+        .result-high { background:#ff444422; border:1px solid #ff444444; }
+        .result-card h2 { font-size:2.5rem; margin:0; }
+        .result-low h2 { color:#00ff88; }
+        .result-medium h2 { color:#ffaa00; }
+        .result-high h2 { color:#ff4444; }
+        .confidence-bar {
+            background:#ffffff11;
+            border-radius:20px;
+            height:10px;
+            margin:15px auto;
+            max-width:300px;
+        }
+        .confidence-fill {
+            height:10px;
+            border-radius:20px;
+            transition: width 1s ease;
+        }
+        .form-control, .form-select {
+            background:#0f0f1a;
+            border:1px solid #333;
+            color:#fff;
+            border-radius:8px;
+        }
+        .form-control:focus, .form-select:focus {
+            background:#0f0f1a;
+            border-color:#00d4ff;
+            color:#fff;
+            box-shadow:none;
+        }
+        .form-select option { background:#1a1a2e; }
+        .form-label { color:#aaa; }
+        .input-hint { color:#555; font-size:12px; margin-top:4px; }
+        .btn-predict {
+            background: linear-gradient(135deg, #00d4ff, #0066ff);
+            color:#fff;
+            border:none;
+            padding:12px 30px;
+            border-radius:8px;
+            font-weight:bold;
+            width:100%;
+            font-size:16px;
+        }
+        .btn-predict:hover { opacity:0.9; color:#fff; }
+        .history-card {
+            background:#1a1a2e;
+            border-radius:12px;
+            padding:20px;
+            border:1px solid #ffffff11;
+            margin-top:20px;
+        }
+        .history-item {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:10px 0;
+            border-bottom:1px solid #ffffff08;
+        }
+        .history-item:last-child { border-bottom:none; }
+        .badge-low { background:#00ff8822; color:#00ff88; padding:4px 12px; border-radius:20px; font-size:12px; }
+        .badge-medium { background:#ffaa0022; color:#ffaa00; padding:4px 12px; border-radius:20px; font-size:12px; }
+        .badge-high { background:#ff444422; color:#ff4444; padding:4px 12px; border-radius:20px; font-size:12px; }
+        .input-row { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <h4>🤖 AI SPM</h4>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/projects">📁 Projects</a>
+    <a href="/tasks">✅ Tasks</a>
+    {% if current_user.role == 'admin' %}
+    <a href="/team">👥 Team</a>
+    {% endif %}
+    <a href="/risk" class="active">⚠️ Risk AI</a>
+    <a href="/reports">📄 Reports</a>
+    <div class="divider"></div>
+    <a href="/logout" style="color:#ff4444;">🚪 Logout</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+    <div class="topbar">
+        <h5>⚠️ AI Risk Prediction</h5>
+        {% if current_user.role == 'admin' %}
+        <a href="/train" style="background:#ffffff11; color:#aaa; padding:8px 16px; border-radius:8px; text-decoration:none; font-size:13px;">🔄 Retrain Model</a>
+        {% endif %}
+    </div>
+
+    <div class="row g-3">
+        <!-- Form -->
+        <div class="col-md-6">
+            <div class="form-card">
+                <h5 style="color:#00d4ff; margin-bottom:20px;">🤖 Enter Project Data</h5>
+                <form method="POST">
+
+                    <!-- Project Select -->
+                    <div class="mb-3">
+                        <label class="form-label">Select Project</label>
+                        <select name="project_id" class="form-select">
+                            <option value="">-- Select Project --</option>
+                            {% for project in projects %}
+                                <option value="{{ project.id }}">{{ project.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="input-row">
+                        <div class="mb-3">
+                            <label class="form-label">Pending Tasks</label>
+                            <input type="number" name="pending_tasks" class="form-control" placeholder="e.g. 5" min="0" required>
+                            <p class="input-hint">Tasks not yet done</p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Days Remaining</label>
+                            <input type="number" name="days_remaining" class="form-control" placeholder="e.g. 15" min="0" required>
+                            <p class="input-hint">Days until deadline</p>
+                        </div>
+                    </div>
+
+                    <div class="input-row">
+                        <div class="mb-3">
+                            <label class="form-label">Team Size</label>
+                            <input type="number" name="team_size" class="form-control" placeholder="e.g. 4" min="1" required>
+                            <p class="input-hint">Number of members</p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Completion %</label>
+                            <input type="number" name="completion" class="form-control" placeholder="e.g. 60" min="0" max="100" required>
+                            <p class="input-hint">Work done so far</p>
+                        </div>
+                    </div>
+
+                    <div class="input-row">
+                        <div class="mb-3">
+                            <label class="form-label">Budget Used %</label>
+                            <input type="number" name="budget_used" class="form-control" placeholder="e.g. 50" min="0" max="100">
+                            <p class="input-hint">Budget consumed</p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Overdue Tasks</label>
+                            <input type="number" name="overdue_tasks" class="form-control" placeholder="e.g. 2" min="0">
+                            <p class="input-hint">Tasks past deadline</p>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-predict">🤖 Predict Risk</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Result + History -->
+        <div class="col-md-6">
+
+            <!-- Result -->
+            {% if result %}
+            <div class="result-card
+                {% if 'Low' in result %}result-low
+                {% elif 'Medium' in result %}result-medium
+                {% else %}result-high{% endif %}">
+
+                <p style="color:#aaa; margin:0;">AI Prediction Result</p>
+                <h2>
+                    {% if 'Low' in result %}✅
+                    {% elif 'Medium' in result %}⚠️
+                    {% else %}🔴{% endif %}
+                    {{ result }}
+                </h2>
+
+                <!-- Confidence Bar -->
+                <p style="color:#aaa; margin:10px 0 5px 0; font-size:13px;">Confidence: {{ confidence }}%</p>
+                <div class="confidence-bar">
+                    <div class="confidence-fill"
+                         style="width:{{ confidence }}%;
+                         background:{% if 'Low' in result %}#00ff88{% elif 'Medium' in result %}#ffaa00{% else %}#ff4444{% endif %}">
+                    </div>
+                </div>
+
+                <p style="color:#aaa; margin-top:15px;">
+                    {% if 'Low' in result %}✅ Project is on track. Keep it up!
+                    {% elif 'Medium' in result %}⚠️ Some risks detected. Monitor closely.
+                    {% else %}🔴 High risk! Immediate action required.{% endif %}
+                </p>
+
+                <!-- Recommendations -->
+                <div style="text-align:left; margin-top:15px; padding:15px; background:#ffffff08; border-radius:8px;">
+                    <p style="color:#aaa; font-size:13px; margin:0 0 8px 0; font-weight:bold;">💡 Recommendations:</p>
+                    {% if 'Low' in result %}
+                        <p style="color:#aaa; font-size:12px; margin:0;">• Continue current pace<br>• Regular team check-ins<br>• Document progress</p>
+                    {% elif 'Medium' in result %}
+                        <p style="color:#aaa; font-size:12px; margin:0;">• Review task priorities<br>• Consider adding resources<br>• Daily standup meetings</p>
+                    {% else %}
+                        <p style="color:#aaa; font-size:12px; margin:0;">• Escalate to management<br>• Reassign critical tasks<br>• Request deadline extension</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div style="background:#1a1a2e; border-radius:12px; padding:40px; text-align:center; border:1px solid #ffffff11;">
+                <h1 style="font-size:60px;">🤖</h1>
+                <p style="color:#aaa;">Fill the form and click Predict Risk to get AI prediction!</p>
+            </div>
+            {% endif %}
+
+            <!-- History -->
+            <div class="history-card">
+                <h6 style="color:#aaa; margin-bottom:15px;">📋 Recent Predictions</h6>
+                {% if history %}
+                    {% for h in history %}
+                    <div class="history-item">
+                        <span style="color:#aaa; font-size:13px;">{{ h.created_at.strftime('%d %b %Y %H:%M') }}</span>
+                        {% if 'Low' in h.risk_level %}
+                            <span class="badge-low">✅ {{ h.risk_level }}</span>
+                        {% elif 'Medium' in h.risk_level %}
+                            <span class="badge-medium">⚠️ {{ h.risk_level }}</span>
+                        {% else %}
+                            <span class="badge-high">🔴 {{ h.risk_level }}</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="color:#555; text-align:center;">No predictions yet!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

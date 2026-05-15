@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports — AI SPM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background:#0f0f1a; color:#fff; }
+        .sidebar {
+            width: 240px;
+            background:#1a1a2e;
+            min-height: 100vh;
+            position: fixed;
+            padding: 20px;
+        }
+        .sidebar h4 { color:#00d4ff; margin-bottom:30px; }
+        .sidebar a {
+            display:block;
+            color:#aaa;
+            text-decoration:none;
+            padding:10px 15px;
+            border-radius:8px;
+            margin-bottom:5px;
+        }
+        .sidebar a:hover { background:#0f0f1a; color:#00d4ff; }
+        .sidebar a.active { background:#00d4ff22; color:#00d4ff; }
+        .main { margin-left:240px; padding:30px; }
+        .topbar {
+            background:#1a1a2e;
+            padding:15px 30px;
+            margin:-30px -30px 30px -30px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            border-bottom:1px solid #ffffff11;
+        }
+        .topbar h5 { margin:0; color:#fff; }
+        .stat-card {
+            background:#1a1a2e;
+            border-radius:12px;
+            padding:20px;
+            border:1px solid #ffffff11;
+            text-align:center;
+        }
+        .stat-card h3 { color:#00d4ff; font-size:2.5rem; margin:0; }
+        .stat-card p { color:#aaa; margin:5px 0 0 0; font-size:14px; }
+        .chart-card {
+            background:#1a1a2e;
+            border-radius:12px;
+            padding:25px;
+            border:1px solid #ffffff11;
+        }
+        .chart-card h6 { color:#aaa; margin-bottom:15px; }
+        .table-card {
+            background:#1a1a2e;
+            border-radius:12px;
+            padding:25px;
+            border:1px solid #ffffff11;
+        }
+        .table-card h6 { color:#aaa; margin-bottom:15px; }
+        table { width:100%; }
+        th { color:#555; font-size:12px; border-bottom:1px solid #ffffff11; padding:10px; }
+        td { color:#aaa; font-size:13px; padding:10px; border-bottom:1px solid #ffffff08; }
+        .badge-done { background:#00ff8822; color:#00ff88; padding:3px 10px; border-radius:20px; font-size:11px; }
+        .badge-pending { background:#ffffff11; color:#aaa; padding:3px 10px; border-radius:20px; font-size:11px; }
+        .badge-progress { background:#0066ff22; color:#0066ff; padding:3px 10px; border-radius:20px; font-size:11px; }
+        .badge-high { background:#ff444422; color:#ff4444; padding:3px 10px; border-radius:20px; font-size:11px; }
+        .badge-medium { background:#ffaa0022; color:#ffaa00; padding:3px 10px; border-radius:20px; font-size:11px; }
+        .badge-low { background:#00d4ff22; color:#00d4ff; padding:3px 10px; border-radius:20px; font-size:11px; }
+        .btn-export {
+            background:#00d4ff;
+            color:#000;
+            border:none;
+            padding:10px 20px;
+            border-radius:8px;
+            font-weight:bold;
+            text-decoration:none;
+        }
+        .btn-export:hover { opacity:0.9; color:#000; }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <h4>🤖 AI SPM</h4>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/projects">📁 Projects</a>
+    <a href="/tasks">✅ Tasks</a>
+    <a href="/team">👥 Team</a>
+    <a href="/risk">⚠️ Risk AI</a>
+    <a href="/reports" class="active">📄 Reports</a>
+    <br><br>
+    <a href="/logout" style="color:#ff4444;">🚪 Logout</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+    <div class="topbar">
+        <h5>📄 Reports & Analytics</h5>
+        <a href="/reports/export" class="btn-export">📥 Export PDF</a>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-2">
+            <div class="stat-card">
+                <h3>{{ total_projects }}</h3>
+                <p>Total Projects</p>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <h3>{{ total_tasks }}</h3>
+                <p>Total Tasks</p>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <h3>{{ completed_tasks }}</h3>
+                <p>Completed</p>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <h3>{{ pending_tasks }}</h3>
+                <p>Pending</p>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <h3>{{ inprogress_tasks }}</h3>
+                <p>In Progress</p>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <h3>{{ total_users }}</h3>
+                <p>Team Members</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="chart-card">
+                <h6>Task Status Distribution</h6>
+                <canvas id="taskPie"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="chart-card">
+                <h6>Project Budget Overview</h6>
+                <canvas id="projectBar"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects Table -->
+    <div class="table-card mb-4">
+        <h6>📁 All Projects</h6>
+        <table>
+            <tr>
+                <th>#</th>
+                <th>PROJECT NAME</th>
+                <th>BUDGET</th>
+                <th>DEADLINE</th>
+                <th>STATUS</th>
+            </tr>
+            {% for project in all_projects %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ project.title }}</td>
+                <td>${{ project.budget }}</td>
+                <td>{{ project.deadline.strftime('%d %b %Y') }}</td>
+                <td><span class="badge-done">{{ project.status }}</span></td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- Tasks Table -->
+    <div class="table-card">
+        <h6>✅ All Tasks</h6>
+        <table>
+            <tr>
+                <th>#</th>
+                <th>TASK NAME</th>
+                <th>PRIORITY</th>
+                <th>STATUS</th>
+                <th>DUE DATE</th>
+            </tr>
+            {% for task in all_tasks %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ task.title }}</td>
+                <td>
+                    {% if task.priority == 'high' %}
+                        <span class="badge-high">High</span>
+                    {% elif task.priority == 'medium' %}
+                        <span class="badge-medium">Medium</span>
+                    {% else %}
+                        <span class="badge-low">Low</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if task.status == 'completed' %}
+                        <span class="badge-done">Completed</span>
+                    {% elif task.status == 'in_progress' %}
+                        <span class="badge-progress">In Progress</span>
+                    {% else %}
+                        <span class="badge-pending">Pending</span>
+                    {% endif %}
+                </td>
+                <td>{{ task.due_date.strftime('%d %b %Y') if task.due_date else 'N/A' }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    new Chart(document.getElementById('taskPie'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Completed', 'In Progress', 'Pending'],
+            datasets: [{
+                data: [{{ completed_tasks }}, {{ inprogress_tasks }}, {{ pending_tasks }}],
+                backgroundColor: ['#00ff88', '#0066ff', '#ff4444'],
+            }]
+        },
+        options: {
+            plugins: { legend: { labels: { color: '#aaa' } } }
+        }
+    });
+
+    new Chart(document.getElementById('projectBar'), {
+        type: 'bar',
+        data: {
+            labels: [{% for p in all_projects %}'{{ p.title }}'{% if not loop.last %},{% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Budget ($)',
+                data: [{% for p in all_projects %}{{ p.budget }}{% if not loop.last %},{% endif %}{% endfor %}],
+                backgroundColor: '#00d4ff',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            scales: {
+                y: { ticks: { color: '#aaa' }, grid: { color: '#ffffff11' } },
+                x: { ticks: { color: '#aaa' }, grid: { color: '#ffffff11' } }
+            },
+            plugins: { legend: { labels: { color: '#aaa' } } }
+        }
+    });
+</script>
+</body>
+</html>

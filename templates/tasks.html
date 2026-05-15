@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks — AI SPM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background:#0f0f1a; color:#fff; }
+        .sidebar {
+            width: 240px;
+            background:#1a1a2e;
+            min-height: 100vh;
+            position: fixed;
+            padding: 20px;
+        }
+        .sidebar h4 { color:#00d4ff; margin-bottom:30px; }
+        .sidebar a {
+            display:block;
+            color:#aaa;
+            text-decoration:none;
+            padding:10px 15px;
+            border-radius:8px;
+            margin-bottom:5px;
+        }
+        .sidebar a:hover { background:#0f0f1a; color:#00d4ff; }
+        .sidebar a.active { background:#00d4ff22; color:#00d4ff; }
+        .main { margin-left:240px; padding:30px; }
+        .topbar {
+            background:#1a1a2e;
+            padding:15px 30px;
+            margin:-30px -30px 30px -30px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            border-bottom:1px solid #ffffff11;
+        }
+        .topbar h5 { margin:0; color:#fff; }
+        .task-card {
+            background:#1a1a2e;
+            border-radius:12px;
+            padding:20px;
+            border:1px solid #ffffff11;
+            margin-bottom:15px;
+        }
+        .task-card h6 { color:#fff; margin:0; }
+        .task-card p { color:#aaa; margin:0; font-size:13px; }
+        .badge-high { background:#ff444422; color:#ff4444; padding:4px 10px; border-radius:20px; font-size:12px; }
+        .badge-medium { background:#ffaa0022; color:#ffaa00; padding:4px 10px; border-radius:20px; font-size:12px; }
+        .badge-low { background:#00d4ff22; color:#00d4ff; padding:4px 10px; border-radius:20px; font-size:12px; }
+        .badge-pending { background:#ffffff11; color:#aaa; padding:4px 10px; border-radius:20px; font-size:12px; }
+        .badge-progress { background:#0066ff22; color:#0066ff; padding:4px 10px; border-radius:20px; font-size:12px; }
+        .badge-done { background:#00ff8822; color:#00ff88; padding:4px 10px; border-radius:20px; font-size:12px; }
+        .btn-add {
+            background:#00d4ff;
+            color:#000;
+            border:none;
+            padding:10px 20px;
+            border-radius:8px;
+            font-weight:bold;
+            text-decoration:none;
+        }
+        .btn-sm-action {
+            padding:4px 10px;
+            border-radius:6px;
+            font-size:12px;
+            text-decoration:none;
+            border:none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <h4>🤖 AI SPM</h4>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/projects">📁 Projects</a>
+    <a href="/tasks" class="active">✅ Tasks</a>
+    <a href="/team">👥 Team</a>
+    <a href="/risk">⚠️ Risk AI</a>
+    <a href="/reports">📄 Reports</a>
+    <br><br>
+    <a href="/logout" style="color:#ff4444;">🚪 Logout</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+    <div class="topbar">
+        <h5>✅ Tasks</h5>
+        <a href="/tasks/add" class="btn-add">+ New Task</a>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-success mb-3">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if tasks %}
+        {% for task in tasks %}
+        <div class="task-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6>{{ task.title }}</h6>
+                    <p class="mt-1">📅 Due: {{ task.due_date.strftime('%d %b %Y') if task.due_date else 'N/A' }}</p>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <!-- Priority Badge -->
+                    {% if task.priority == 'high' %}
+                        <span class="badge-high">🔴 High</span>
+                    {% elif task.priority == 'medium' %}
+                        <span class="badge-medium">🟡 Medium</span>
+                    {% else %}
+                        <span class="badge-low">🔵 Low</span>
+                    {% endif %}
+
+                    <!-- Status Badge -->
+                    {% if task.status == 'pending' %}
+                        <span class="badge-pending">Pending</span>
+                    {% elif task.status == 'in_progress' %}
+                        <span class="badge-progress">In Progress</span>
+                    {% else %}
+                        <span class="badge-done">✅ Done</span>
+                    {% endif %}
+
+                    <!-- Action Buttons -->
+                    <a href="/tasks/update/{{ task.id }}/in_progress" class="btn-sm-action" style="background:#0066ff22; color:#0066ff;">▶ Start</a>
+                    <a href="/tasks/update/{{ task.id }}/completed" class="btn-sm-action" style="background:#00ff8822; color:#00ff88;">✔ Done</a>
+                    <a href="/tasks/delete/{{ task.id }}" class="btn-sm-action" style="background:#ff444422; color:#ff4444;" onclick="return confirm('Delete?')">🗑</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div style="text-align:center; color:#aaa; margin-top:80px;">
+            <h4>No tasks yet!</h4>
+            <p>Click "+ New Task" to create one.</p>
+        </div>
+    {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
